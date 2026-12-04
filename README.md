@@ -145,8 +145,9 @@ Hunter's Cache is architected for speed, regulatory compliance, and resilience u
 Requirements: Node.js 22 or later and npm.
 
 ```powershell
-# 1. Clone or open the repository
-cd "C:\Users\colem\OneDrive\Hunter's Cache\hunters-cache"
+# 1. Clone and enter the repository
+git clone https://github.com/htxbby313/hunters-cache.git
+cd hunters-cache
 
 # 2. Install project dependencies
 npm install

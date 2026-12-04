@@ -4,6 +4,7 @@ import path from "path";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
+import fs from "node:fs";
 import { v4 as uuidv4 } from "uuid";
 import { runQuery, databasePath, usingNetlifyDatabase } from "./database.js";
 
@@ -888,11 +889,28 @@ app.get("/api/regions", async (req, res) => {
   catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+app.get("/api/health", async (_req, res) => {
+  try {
+    await runQuery("SELECT 1");
+    res.json({ ok: true, status: "healthy", database: usingNetlifyDatabase ? "postgres" : "sqlite" });
+  } catch (e) {
+    res.status(500).json({ ok: false, status: "unhealthy", error: e.message });
+  }
+});
+
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "API route not found" });
+});
+
 /* ============================================================
    SPA FALLBACK
    ============================================================ */
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "dist", "index.html"));
+  const indexPath = path.join(__dirname, "dist", "index.html");
+  if (!fs.existsSync(indexPath)) {
+    return res.status(404).send("Not Found");
+  }
+  return res.sendFile(indexPath);
 });
 
 let schemaReady;
