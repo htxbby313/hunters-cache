@@ -1,4 +1,5 @@
 import express from "express";
+import helmet from "helmet";
 import cors from "cors";
 import path from "path";
 import bcrypt from "bcryptjs";
@@ -27,6 +28,15 @@ if (process.env.NODE_ENV === "production" && JWT_SECRET === "hunters-cache-secre
   throw new Error("JWT_SECRET must be set to a strong unique value in production");
 }
 
+app.use(helmet({
+  contentSecurityPolicy: {
+    useDefaults: true,
+    directives: {
+      "img-src": ["'self'", "data:", "https:", "blob:"],
+    },
+  },
+  crossOriginEmbedderPolicy: false,
+}));
 app.use(cors());
 app.use(express.json({ verify: (req, _res, buffer) => { req.rawBody = buffer; } }));
 app.use(express.static(path.join(__dirname, "dist")));
